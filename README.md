@@ -26,13 +26,21 @@ npm test               # kjører tester (vitest)
 npm run build          # typecheck + produksjonsbygg
 ```
 
-## Supabase-oppsett
+## Supabase-oppsett (delt sandbox-prosjekt + eget schema)
 
-1. Opprett et nytt Supabase-prosjekt (eget prosjekt for IronLog).
-2. I Supabase Dashboard → SQL Editor: kjør `supabase/schema.sql` én gang.
+IronLog har ikke eget Supabase-prosjekt — data ligger i PostgreSQL-schemaet
+**`ironlog`** i sandbox-prosjektet (det samme prosjektet som belast bruker).
+
+1. I Supabase Dashboard på sandbox-prosjektet → SQL Editor: kjør
+   `supabase/schema.sql` én gang. Dette oppretter schemaet `ironlog` med alle
+   tabeller og RLS-policies (hver bruker ser kun egne rader via `auth.uid()`).
+2. Dashboard → Project Settings → API → **Exposed schemas**: legg til `ironlog`
+   i listen (sammen med `public`), slik at PostgREST/supabase-js når schemaet.
 3. Hent **Project URL** og **publishable anon key** fra Project Settings → API.
 4. Legg dem i `.env` (se `.env.example`). `.env` committes aldri.
-5. Aktiver innlogging med brukernavn + passord i Authentication → Providers
+5. Appen setter automatisk `db: { schema: 'ironlog' }` i Supabase-klienten
+   (`src/lib/supabase.ts`), så spørringer treffer riktig schema.
+6. Aktiver innlogging med brukernavn + passord i Authentication → Providers
    (skru av e-postbekreftelse); brukere legges til direkte i Supabase.
 
 ## Deploy
